@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: Letter; margin: 0.9in 1in; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; line-height: 1.45; color: #000; margin: 0; }
+  .name { font-size: 20pt; font-weight: bold; }
+  .contact { font-size: 10pt; border-bottom: 0.8px solid #000; padding-bottom: 6px; margin-bottom: 22px; }
+  p { margin: 0 0 12px; text-align: left; }
+</style></head>
+<body>
+<div class="name">{{ name }}</div>
+<div class="contact">{{ contact | join(" | ") }}</div>
+<p>{{ date }}</p>
+<p>{{ company }}<br>Re: {{ title }}</p>
+<p>{{ greeting }}</p>
+{% for para in paragraphs %}<p>{{ para }}</p>{% endfor %}
+<p>Sincerely,<br>{{ name }}</p>
+</body></html>

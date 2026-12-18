@@ -1,0 +1,58 @@
+# YOUR MASTER RESUME as structured data. Copy this file to config/resume.yaml and fill it in
+# from your own resume (or ask Claude to generate it from your resume PDF).
+# The tailoring step may only SELECT, REORDER and LIGHTLY REWORD these bullets. Every
+# tailored bullet must reference one of these ids, so nothing new can be invented.
+
+header:
+  name: "Jane Doe"
+  contact: ["555-555-5555", "jane.doe@example.com", "Your City, ST", "linkedin.com/in/your-name"]
+
+education:
+  school: "Example University"
+  location: "Your City, ST"
+  degree: "Bachelor of Science in Business Administration; GPA: 3.8"
+  date: "May 2030"
+  lines:
+    - {id: edu_course, label: "Coursework", text: "Intro to Accounting, Microeconomics, Calculus"}
+    - {id: edu_clubs, label: "Clubs", text: "Finance Club, Consulting Club"}
+
+honors: "1st Place, Example Business Competition; Dean's List"
+
+experience:
+  - id: job1
+    org: "Example Company"
+    location: "Your City, ST"
+    role: "Marketing Intern"
+    date: "June 2024 – August 2024"
+    bullets:
+      - {id: job1_1, text: "Describe something you did, with a real number if you have one"}
+      - {id: job1_2, text: "Another bullet: what you did, how, and the result"}
+
+projects:
+  - id: proj1
+    org: "Example Project"
+    tech: "Python, Excel"
+    date: "January 2025 – March 2025"
+    bullets:
+      - {id: proj1_1, text: "Built and deployed ... used by ..."}
+      - {id: proj1_2, text: "Designed ... to ..."}
+
+leadership:
+  - id: club1
+    org: "Example Club"
+    role: "President"
+    date: "September 2022 – June 2024"
+    bullets:
+      - {id: club1_1, text: "Grew membership by ...% through ..."}
+      - {id: club1_2, text: "Organized ... for ... members"}
+
+skills: "Business Development, Public Speaking"
+# SKILLS POOL: the tailoring step picks 4-7 of these, in the order that fits each job, for the
+# resume's Skills line. Only list skills your resume backs up (note the evidence ids).
+skills_pool:
+  - Marketing                   # job1_1
+  - Public Speaking             # club1_2
+  - Team Leadership             # club1_1
+  - Python                      # proj1_1
+skill_levels: "Optional: note any skills that are basic level so letters never overclaim them."
+interests: "Hiking, Cooking"

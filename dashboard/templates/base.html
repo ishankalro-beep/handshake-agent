@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}Handshake Agent{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette: black + navy, one ice-blue accent; status colors are muted, never neon. */
+  :root {
+    --bg: #070A12;        /* ink black */
+    --card: #0D1424;      /* midnight navy: panels */
+    --raised: #131D33;    /* deep navy: inset blocks, hovers */
+    --line: #1E2A44;      /* steel hairline */
+    --line-2: #2B3A5C;
+    --ink: #E7ECF6;       /* ice white */
+    --muted: #8392B0;
+    --accent: #8EB4FF;    /* ice blue: links, primary actions */
+    --accent-ink: #06101F;
+    --good: #5CCFA6;  --good-bg: rgba(92,207,166,.10);
+    --mid:  #E8B25A;  --mid-bg:  rgba(232,178,90,.10);
+    --bad:  #F07373;  --bad-bg:  rgba(240,115,115,.10);
+    --low:  #8392B0;  --low-bg:  rgba(131,146,176,.10);
+    --display: "Archivo", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, monospace;
+    --r: 4px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); font: 14.5px/1.55 var(--body);
+         background:
+           linear-gradient(180deg, rgba(30,52,98,.28), transparent 340px),
+           var(--bg);
+         min-height: 100vh; }
+  a { color: var(--accent); }
+  ::selection { background: rgba(142,180,255,.3); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  header { border-bottom: 1px solid var(--line); background: rgba(7,10,18,.72);
+           backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+           padding: 20px 0 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font: 760 15px/1 var(--display); font-stretch: 125%; letter-spacing: .14em;
+              text-transform: uppercase; }
+  header h1 span { color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+  form.search { display: block; flex: 1 1 100%; margin: 12px 0 0; }
+  form.search input { width: 100%; padding: 8px 12px; background: var(--card); color: var(--ink);
+    border: 1px solid var(--line-2); border-radius: var(--r); font: 13.5px var(--body); }
+  form.search input::placeholder { color: var(--muted); }
+  form.search input:focus { outline: none; border-color: var(--accent); }
+  nav { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: -1px; }
+  nav a { color: var(--muted); text-decoration: none; padding: 10px 12px 11px; font-size: 13.5px;
+          border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+  nav a:hover { color: var(--ink); }
+  nav a.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+  .n { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 3px;
+       background: var(--raised); border: 1px solid var(--line); color: var(--muted);
+       font: 500 11px/18px var(--mono); text-align: center; }
+  nav a.on .n { color: var(--accent); border-color: var(--line-2); }
+
+  main { padding: 28px 0 64px; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+            color: var(--muted); padding: 11px 14px; border-radius: var(--r); font-size: 13.5px; margin-bottom: 20px; }
+  .banner b { color: var(--ink); font-weight: 600; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+             margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar h2 { margin: 0; font: 720 22px/1.1 var(--display); font-stretch: 112%; letter-spacing: -.01em; }
+  .toolbar h2 .count { color: var(--muted); font: 400 14px var(--mono); margin-left: 8px; }
+  .pills { margin-bottom: 10px; }
+  .pills a { display: inline-block; padding: 4px 11px; margin: 0 4px 6px 0; border-radius: 3px;
+             border: 1px solid var(--line); background: var(--card); color: var(--muted);
+             text-decoration: none; font-size: 12.5px; }
+  .pills a:hover { color: var(--ink); border-color: var(--line-2); }
+  .pills a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  button, .btn { font: 500 13px var(--body); padding: 7px 14px; border-radius: var(--r); cursor: pointer;
+                 border: 1px solid var(--line-2); background: transparent; color: var(--ink);
+                 transition: background .15s, border-color .15s; }
+  button:hover { background: var(--raised); border-color: #3A4C74; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { background: #B3CCFF; border-color: #B3CCFF; }
+  form { display: inline; margin: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 64px 20px; background: var(--card);
+           border: 1px dashed var(--line-2); border-radius: var(--r); }
+  code { font: 12.5px var(--mono); background: var(--raised); padding: 1px 5px; border-radius: 3px; }
+  footer { color: var(--muted); font: 12px var(--mono); text-align: center; padding: 24px; border-top: 1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    header { position: static; }
+    header .sub { display: none; }
+    .brand { padding: 16px 0 8px; }
+    nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    nav a { padding: 9px 9px 10px; white-space: nowrap; }
+  }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Handshake <span>Agent</span></h1>
+      <div class="sub">Applies to Handshake jobs that pass your rules · recruiter emails wait for your OK</div>
+      <form class="search" method="get" action="/search" role="search">
+        <input type="search" name="q" value="{{ q or '' }}" placeholder="Find a job: title, company, ID or Handshake link"
+               aria-label="Search jobs">
+      </form>
+    </div>
+    <nav>
+      <a href="/overview" class="{{ 'on' if tab == 'overview' }}">Overview</a>
+      {% for key, t in tabs.items() %}
+        <a href="/tab/{{ key }}" class="{{ 'on' if tab == key }}">{{ t[0] }}<span class="n">{{ counts[key] }}</span></a>
+      {% endfor %}
+      <a href="/stats" class="{{ 'on' if tab == 'stats' }}">Stats</a>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap">{% block content %}{% endblock %}</div></main>
+<footer>Runs only on this computer · {{ totals.get('new', 0) }} jobs found and not read yet</footer>
+</body>
+</html>

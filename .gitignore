@@ -1,0 +1,26 @@
+# Private or generated files. Never share or commit these.
+.venv/
+.env
+credentials.json
+token.json
+browser-profile/
+materials/
+snapshots/
+jobs.db
+STOP
+__pycache__/
+logs/
+.run.lock
+schedule_draft_id.txt
+
+# Your personal details. Commit the *.example.* copies instead; each person makes their own.
+config/profile.yaml
+config/resume.yaml
+config/answers.yaml
+config/write_prompt.md
+config/*.backup-*
+resumes/
+messages/
+*.sent
+*.pdf
+*.png

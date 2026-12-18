@@ -1,0 +1,12 @@
+playwright
+anthropic
+fastapi
+uvicorn
+jinja2
+pyyaml
+python-docx
+python-dotenv
+google-api-python-client
+google-auth-oauthlib
+pypdf
+truststore

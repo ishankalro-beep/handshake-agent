@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} · Handshake Agent{% endblock %}
+{% block head %}
+<style>
+  /* Each card's left edge encodes where the job stands. */
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--line-2);
+          border-radius: var(--r); padding: 18px 22px; margin-bottom: 12px; transition: border-color .15s; }
+  .card:hover { border-color: var(--line-2); }
+  .card.st-submitted { border-left-color: var(--good); }
+  .card.st-ready, .card.st-approved { border-left-color: var(--accent); }
+  .card.st-flagged, .card.st-external, .card.st-failed { border-left-color: var(--mid); }
+  .card.st-skipped { border-left-color: var(--line-2); }
+  .card.st-scored { border-left-color: var(--accent); }
+  .stage { font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .card.st-submitted .stage { color: var(--good); }
+  .card.st-ready .stage, .card.st-approved .stage, .card.st-scored .stage { color: var(--accent); }
+  .card.st-flagged .stage, .card.st-external .stage, .card.st-failed .stage { color: var(--mid); }
+  .top { display: flex; gap: 18px; align-items: flex-start; }
+  .score { flex: none; width: 54px; height: 54px; border-radius: var(--r); display: grid; place-items: center;
+           font: 700 21px var(--display); font-stretch: 112%; border: 1px solid var(--line); }
+  .s-good { background: var(--good-bg); color: var(--good); border-color: rgba(92,207,166,.25); }
+  .s-mid  { background: var(--mid-bg);  color: var(--mid);  border-color: rgba(232,178,90,.25); }
+  .s-low  { background: var(--low-bg);  color: var(--low); }
+  .s-none { display: none; }
+  .head { flex: 1; min-width: 0; }
+  .company { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .title { font: 650 17.5px/1.3 var(--display); font-stretch: 104%; margin: 2px 0 9px; letter-spacing: -.005em; }
+  .title a { color: var(--ink); text-decoration: none; }
+  .title a:hover { color: var(--accent); }
+  .tag { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 3px; margin: 0 4px 5px 0;
+         background: var(--raised); color: #AFBAD0; border: 1px solid var(--line); }
+  .tag.finance { color: #A9C4FF; }
+  .tag.tech { color: #C9B2FF; }
+  .tag.deadline { background: var(--bad-bg); color: var(--bad); border-color: rgba(240,115,115,.25); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-top: 12px; font-size: 13.5px; }
+  .cols ul { margin: 4px 0 0; padding-left: 18px; color: #C4CCDD; }
+  .lbl { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .why li::marker { color: var(--good); }
+  .concern li::marker { color: var(--bad); }
+  .meta { margin-top: 10px; font-size: 13px; color: #B3BDD2; }
+  .meta b { font-weight: 600; color: var(--ink); }
+  .meta .src { color: var(--muted); font: 12px var(--mono); }
+  .note { margin-top: 10px; font-size: 13px; color: var(--mid); }
+  .card.st-submitted .note { color: var(--good); }
+  .card.st-skipped .note, .card.st-approved .note, .card.st-ready .note { color: var(--muted); }
+  details { margin-top: 12px; font-size: 13.5px; }
+  details summary { cursor: pointer; color: var(--accent); }
+  details .desc { white-space: pre-wrap; margin-top: 8px; padding: 14px; background: var(--bg); border: 1px solid var(--line);
+                  border-radius: var(--r); max-height: 360px; overflow: auto; color: #C4CCDD; }
+  .actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .actions .link { margin-left: auto; font-size: 13px; color: var(--accent); text-decoration: none; }
+  .actions .link:hover { text-decoration: underline; }
+  .prep { margin-top: 16px; padding: 16px 18px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); font-size: 13.5px; }
+  .prep h4 { margin: 0 0 10px; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+  .prep .files a { display: inline-block; margin: 0 8px 8px 0; padding: 6px 12px; border-radius: var(--r); background: var(--card);
+                   border: 1px solid var(--line-2); color: var(--ink); text-decoration: none; font-size: 13px; }
+  .prep .files a:hover { border-color: var(--accent); }
+  .prep ul { margin: 4px 0 10px; padding-left: 18px; color: #C4CCDD; }
+  .prep .email { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .prep .addr { font: 500 13px var(--mono); color: var(--ink); }
+  .prep .conf { font-size: 12.5px; color: var(--muted); }
+  .prep .conf.warn { color: var(--bad); }
+  .prep .gmail { display: inline-block; margin: 12px 8px 0 0; padding: 7px 14px; border-radius: var(--r); background: transparent;
+                 border: 1px solid var(--line-2); color: var(--ink); text-decoration: none; font-weight: 500; font-size: 13px; }
+  .prep .gmail:hover { border-color: var(--accent); color: var(--accent); }
+  .approve-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .approve-form input { flex: 1 1 240px; max-width: 340px; padding: 8px 10px; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line-2); border-radius: var(--r); font: 13.5px 'IBM Plex Mono', monospace; }
+  .approve-form input:focus { outline: none; border-color: var(--accent); }
+  .flash { margin-top: 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--raised); font-size: 13.5px; }
+  .prep .email form { margin-top: 12px; display: inline-block; }
+  .prep .body { white-space: pre-wrap; margin-top: 8px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line);
+                border-radius: var(--r); color: #D3DAE8; line-height: 1.6; }
+  .pending { margin-top: 12px; font-size: 13px; color: var(--accent); background: rgba(142,180,255,.08);
+             border: 1px solid rgba(142,180,255,.2); padding: 8px 12px; border-radius: var(--r); }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } .card { padding: 16px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if tab in ('approved', 'ready') %}
+<div class="banner"><b>Approved</b> jobs get a tailored resume, cover letter and email draft on the next run, then the bot applies on Handshake
+  (up to 25 a day, soonest deadline first). Recruiter emails only go out after you approve them.</div>
+{% elif tab == 'problems' %}
+<div class="banner"><b>Apply yourself:</b> jobs the bot can't finish on Handshake. Apply on the company's site (or add what Handshake asks for),
+  then click <b>I applied myself</b>.</div>
+{% endif %}
+
+<div class="toolbar">
+  <h2>{{ label }}<span class="count">{% if tab == 'search' %}{{ total }}{% else %}{{ jobs|length }}{% endif %}</span></h2>
+  {% if tab == 'queue' and jobs %}
+  <form method="post" action="/approve-all?min_score=80"
+        onsubmit="return confirm('Approve every job in the queue scoring 80 or higher?')">
+    <button>Approve all 80+</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if tab == 'skipped' %}
+<div class="pills">
+  <a href="/tab/skipped" class="{{ 'on' if not kind }}">All</a>
+  {% for k, v in skip_kinds.items() %}
+  <a href="/tab/skipped?kind={{ k }}" class="{{ 'on' if kind == k }}">{{ v[0] }} ({{ skip_counts[k] }})</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if tab == 'search' and total > jobs|length %}
+<div class="banner">Showing the first <b>{{ jobs|length }}</b> of {{ total }} matches. Add a word or paste the Handshake link to narrow it down.</div>
+{% endif %}
+
+{% for job in jobs %}
+<div class="card st-{{ job.status }}" id="job-{{ job.id }}">
+  <div class="top">
+    {% if job.score is not none and job.user_decision != 'rules' %}
+      <div class="score {{ 's-good' if job.score >= 80 else 's-mid' if job.score >= 60 else 's-low' }}">{{ job.score }}</div>
+    {% else %}
+      <div class="score s-none">—</div>
+    {% endif %}
+    <div class="head">
+      <div class="stage">{{ {'submitted':'Applied','ready':'Ready to apply','approved':'Approved · preparing','scored':'To review',
+                             'flagged':'Needs you','external':'Apply yourself','failed':'Error','skipped':'Skipped',
+                             'new':'Found · not read yet','fetched':'Read · not checked yet'}.get(job.status, job.status) }}
+        {% if job.score is not none and job.user_decision != 'rules' %} · fit {{ job.score }}{% endif %}</div>
+      <div class="company">{{ job.company or 'Unknown company' }}{% if job.industry %} · {{ job.industry }}{% endif %}</div>
+      <div class="title"><a href="{{ job.url }}" target="_blank" rel="noopener">{{ job.title or ('Job ' ~ job.id) }}</a></div>
+      {% if job.track %}<span class="tag {{ job.track }}">{{ job.track }}</span>{% endif %}
+      {% if job.deadline %}<span class="tag deadline">Apply by {{ job.deadline }}</span>{% endif %}
+      {% for g in job.glance_items %}<span class="tag">{{ g }}</span>{% endfor %}
+    </div>
+  </div>
+
+  {% if job.why or job.concerns %}
+  <div class="cols">
+    <div><div class="lbl">Why it fits</div><ul class="why">{% for r in job.why %}<li>{{ r }}</li>{% endfor %}</ul></div>
+    <div><div class="lbl">Concerns</div><ul class="concern">{% for c in job.concerns %}<li>{{ c }}</li>{% endfor %}</ul></div>
+  </div>
+  {% endif %}
+
+  <div class="meta">
+    {% if job.req_items %}<div><b>They're looking for:</b> {{ job.req_items|join(' · ') }}</div>{% endif %}
+    {% if job.recruiter_name %}<div><b>Recruiter:</b> {{ job.recruiter_name }}{% if job.recruiter_title %}, {{ job.recruiter_title }}{% endif %}</div>{% endif %}
+    <div class="src">search: {{ job.source }}</div>
+  </div>
+  {% if job.status_note %}<div class="note">{{ job.status_note }}</div>{% endif %}
+  {% if tab == 'search' %}<div class="meta src">
+    {% if stage_help.get(job.status) %}{{ stage_help[job.status] }} · {% endif %}found {{ job.created_at[:10] }}
+    {% if job.submitted_at %} · applied {{ job.submitted_at[:10] }}{% endif %} · job {{ job.id }}</div>{% endif %}
+
+  {% if job.status == 'approved' %}
+  <div class="pending">⏳ Preparing materials on the next agent run…</div>
+  {% endif %}
+
+  {% if job.status in ('ready', 'submitted') or (job.status in ('external', 'flagged') and job.outreach) %}
+  <div class="prep">
+    <h4>Prepared materials</h4>
+    <div class="files">
+      <a href="/materials/{{ job.id }}/{{ resume_file() }}" target="_blank" rel="noopener">📄 Tailored resume (PDF)</a>
+      <a href="/materials/{{ job.id }}/{{ cover_file() }}" target="_blank" rel="noopener">📄 Cover letter (PDF)</a>
+    </div>
+    {% if job.change_list %}
+    <div><b>What was tailored:</b></div>
+    <ul>{% for c in job.change_list %}<li>{{ c }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% set o = job.outreach %}
+    <div class="email">
+      <div><b>Recruiter email:</b>
+        {% if o and o.recruiter_email %}<span class="addr">{{ o.recruiter_email }}</span>
+          {% if o.recruiter_name %} ({{ o.recruiter_name }}{% if o.contact_title %}, {{ o.contact_title }}{% endif %}){% endif %}
+        {% else %}<span style="color:var(--mid)">No address yet, type one below</span>{% endif %}
+      </div>
+      {% if o %}
+        <div class="conf {{ 'warn' if o.confidence == 'inferred_pattern' }}">How it was found: {{ o.confidence_label or 'Not found' }}
+          {% if o.source_url %} · <a href="{{ o.source_url }}" target="_blank" rel="noopener">source ↗</a>{% endif %}</div>
+        {% if o.research_notes %}<div class="conf">{{ o.research_notes }}</div>{% endif %}
+        {% if o.subject or o.body %}
+        <details><summary>Email: {{ o.subject }}</summary><div class="body">{{ o.body }}</div></details>
+        {% endif %}
+        {% if o.status == 'sent' %}<div class="conf" style="color:var(--good);margin-top:8px">✓ Sent{% if o.sent_at %} ({{ o.sent_at }} UTC){% endif %}</div>{% endif %}
+        {% if o.status == 'approved' %}<div class="conf" style="color:var(--good);margin-top:8px">⏰ Approved: {% if job.status != 'submitted' %}once the application is submitted, {% endif %}the next agent run schedules it for the next weekday morning (9:00-9:30).{% if not o.recruiter_email %} <b style="color:var(--mid)">It still needs an address; add one below.</b>{% endif %}</div>{% endif %}
+        {% if o.status == 'scheduled' %}<div class="conf" style="color:var(--good);margin-top:8px">📅 Scheduled: Google sends it at {{ o.send_at[11:16] if o.send_at else '?' }} on {{ o.send_at[:10] if o.send_at else '?' }}.</div>{% endif %}
+        {% if o.status == 'sent?' %}<div class="conf warn" style="margin-top:8px">The draft disappeared from Gmail before its send time (deleted, or you sent it yourself). Check your Sent folder.</div>{% endif %}
+        {% if o.draft_url and not o.attached %}
+        <div style="margin-top:10px;padding:8px 12px;border-radius:4px;background:var(--bad-bg);color:var(--bad);font-size:13.5px">
+          ⚠ <b>Attach your resume before sending:</b> the draft has no attachment yet. Drag in
+          <a href="/materials/{{ job.id }}/{{ resume_file() }}" target="_blank" rel="noopener" style="color:var(--bad)">{{ resume_file() }}</a>
+          (also in <code>materials\{{ job.id }}</code>).{% if not o.recruiter_email %} Add the recipient's address too.{% endif %}
+        </div>
+        {% endif %}
+        {% if o.draft_url %}<a class="gmail" href="{{ o.draft_url }}" target="_blank" rel="noopener">Open draft in Gmail ↗</a>{% endif %}
+        {% if request.query_params.get('job') == job.id and request.query_params.get('msg') %}
+        <div class="flash">{{ request.query_params.get('msg') }}</div>{% endif %}
+        {% if o.draft_url and (o.status == 'drafted' or (o.status == 'approved' and not o.recruiter_email)) %}
+        <form method="post" action="/job/{{ job.id }}/email-approve" class="approve-form">
+          <input type="email" name="to" value="{{ o.recruiter_email or '' }}" placeholder="recipient@company.com"
+                 aria-label="Recipient email address" {% if not o.recruiter_email %}required{% endif %}>
+          <button class="primary">{% if o.status == 'approved' %}Save address{% else %}Approve email – send next morning{% endif %}</button></form>
+        {% if o.status == 'drafted' and job.status != 'submitted' %}<div class="conf" style="margin-top:6px">Not applied yet: an approved email waits until the bot has submitted the application, then goes out the next weekday morning.</div>{% endif %}
+        {% endif %}
+        {% if o.status in ('approved', 'scheduled') %}
+        <form method="post" action="/job/{{ job.id }}/email-unapprove" style="display:inline-block;margin-top:10px"><button>Cancel send</button></form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if job.description %}
+  <details><summary>Full description</summary><div class="desc">{{ job.description }}</div></details>
+  {% endif %}
+
+  <div class="actions">
+    {% if job.status == 'scored' %}
+      <form method="post" action="/job/{{ job.id }}/approve"><button class="primary">Approve</button></form>
+      <form method="post" action="/job/{{ job.id }}/skip"><button>Skip</button></form>
+    {% elif job.status == 'approved' %}
+      <form method="post" action="/job/{{ job.id }}/undo"><button>Undo approval</button></form>
+    {% elif job.status == 'ready' %}
+      {% if job.outreach and job.outreach.status == 'drafted' %}
+      <form method="post" action="/job/{{ job.id }}/sent"><button>I sent it myself</button></form>
+      {% endif %}
+      <form method="post" action="/job/{{ job.id }}/reprepare"
+            onsubmit="return confirm('Regenerate the resume, cover letter and draft on the next agent run? (Delete the old Gmail draft yourself.)')"><button>Regenerate materials</button></form>
+    {% elif job.status in ('external', 'flagged') %}
+      <form method="post" action="/job/{{ job.id }}/applied-myself"
+            onsubmit="return confirm('Mark this as applied (you applied yourself on their site or on Handshake)? Its prepared email then becomes approvable.')"><button class="primary">I applied myself</button></form>
+    {% elif job.status == 'skipped' and job.user_decision == 'skipped' %}
+      <form method="post" action="/job/{{ job.id }}/undo"><button>Undo skip</button></form>
+    {% elif job.status == 'skipped' %}
+      <form method="post" action="/job/{{ job.id }}/requeue"><button>Move to queue</button></form>
+    {% endif %}
+    <a class="link" href="{{ job.url }}" target="_blank" rel="noopener">Open on Handshake ↗</a>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  {% if tab == 'search' and q %}No job matches “{{ q }}”. Try fewer words, or paste the job's Handshake link.
+    If it's a brand-new posting, the bot may not have found it yet.
+  {% elif tab == 'search' %}Type a job title, company, Handshake job ID or link in the search box above.
+  {% elif tab == 'queue' %}Nothing to review right now. New good-fit jobs appear here after the agent runs.
+  {% else %}Nothing here yet.{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

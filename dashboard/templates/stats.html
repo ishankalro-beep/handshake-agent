@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Stats · Handshake Agent{% endblock %}
+{% block head %}
+<style>
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px; margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 4px; font: 680 15.5px var(--display); font-stretch: 108%; }
+  .panel p { margin: 4px 0 12px; color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num { font-family: var(--mono); }
+  .verdict { padding: 12px 14px; border-radius: var(--r); font-size: 13.5px; border: 1px solid var(--line); }
+  .verdict.yes { background: var(--good-bg); color: var(--good); border-color: rgba(92,207,166,.25); }
+  .verdict.no { background: var(--raised); color: #C4CCDD; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1px; background: var(--line);
+          border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .stat { background: var(--card); padding: 14px; }
+  .stat .v { font: 700 26px var(--display); font-stretch: 118%; }
+  .stat .k { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-top: 4px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <h3>Is the agent ready to apply on its own?</h3>
+  <p>Each time you approve or skip, your decision is compared with the agent's score.
+     Auto-apply makes sense once you approve nearly all of its {{ auto_min }}+ picks.</p>
+  {% if auto_on %}
+    <div class="verdict yes">Auto-apply is <b>ON</b> for jobs scoring {{ auto_min }}+.</div>
+  {% elif ready %}
+    <div class="verdict yes">You've approved {{ bands[0].rate }}% of {{ bands[0].total }} jobs scoring {{ auto_min }}+.
+      You could turn on <code>auto_approve: true</code> in config/profile.yaml.</div>
+  {% else %}
+    <div class="verdict no">Not yet. Aim for at least 20 decisions on {{ auto_min }}+ jobs with about 95% approved.
+      So far: {{ bands[0].total }} decision(s){% if bands[0].rate is not none %}, {{ bands[0].rate }}% approved{% endif %}.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h3>Your decisions vs. the agent's scores</h3>
+  <table>
+    <tr><th>Score range</th><th class="num">Approved</th><th class="num">Skipped</th><th class="num">Agree rate</th></tr>
+    {% for b in bands %}
+    <tr><td>{{ b.name }}</td><td class="num">{{ b.approved }}</td><td class="num">{{ b.skipped }}</td>
+        <td class="num">{{ (b.rate ~ '%') if b.rate is not none else '—' }}</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:12px">Jobs you rescued from the agent's skips: <b>{{ rescued }}</b>.
+    If this grows, the agent is too strict; edit <code>config/score_prompt.md</code>.</p>
+</div>
+
+<div class="panel">
+  <h3>Pipeline</h3>
+  <div class="grid">
+    {% for k, label in [('new','Waiting to read'),('fetched','Waiting to score'),('scored','In your queue'),
+                        ('approved','Approved'),('submitted','Applied'),('skipped','Skipped'),('failed','Failed')] %}
+    <div class="stat"><div class="v">{{ totals.get(k, 0) }}</div><div class="k">{{ label }}</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

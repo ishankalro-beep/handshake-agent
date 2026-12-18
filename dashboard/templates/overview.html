@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Overview · Handshake Agent{% endblock %}
+{% block head %}
+<style>
+  .viz-root { --bar: #6F9BF0; --text-primary: var(--ink); --text-secondary: var(--muted);
+              --good: #5CCFA6; --critical: #F07373; --serious: #E8B25A; }
+  .lastrun { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  .lastrun b { color: var(--ink); font: 500 13px var(--mono); }
+  /* Headline numbers: one strip, hairline-divided, expanded display numerals. */
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 18px;
+           background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+  .tile { padding: 16px 18px 15px; border-left: 1px solid var(--line); position: relative; }
+  .tile:first-child { border-left: 0; }
+  .tile .label { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .tile .value { font: 700 34px/1.1 var(--display); font-stretch: 118%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .tile a { color: inherit; text-decoration: none; display: block; }
+  .tile a:hover .label { color: var(--accent); }
+  .tile.hl::before { content: ""; position: absolute; left: -1px; right: 0; top: -1px; height: 2px; background: var(--accent); }
+  .tile.hl .value { color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+           padding: 20px 22px; margin-bottom: 16px; }
+  .panel h3 { margin: 0; font: 680 15.5px var(--display); font-stretch: 108%; }
+  .panel .sub { margin: 3px 0 16px; color: var(--muted); font-size: 12.5px; }
+  .bars { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: center; }
+  .bars .name { font-size: 13px; color: #C4CCDD; white-space: nowrap; }
+  .bars .lane { position: relative; height: 24px; display: flex; align-items: center; cursor: default; }
+  .bars .fill { height: 14px; background: linear-gradient(90deg, #2F4E8C, var(--bar)); border-radius: 0 2px 2px 0; min-width: 2px; }
+  .bars .val { margin-left: 9px; font: 500 12.5px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .bars .val small { color: var(--muted); }
+  .bars .lane:hover .fill { filter: brightness(1.2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num { font-family: var(--mono); font-size: 12.5px; }
+  td a { color: var(--ink); text-decoration: none; }
+  td a:hover { color: var(--accent); }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+  .st .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .muted { color: var(--muted); }
+  .empty-sm { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  details.tbl { margin-top: 12px; font-size: 12.5px; }
+  details.tbl summary { cursor: pointer; color: var(--accent); }
+  #tip { position: fixed; pointer-events: none; background: #18233D; border: 1px solid var(--line-2); color: var(--ink); font-size: 12px;
+         padding: 7px 10px; border-radius: var(--r); max-width: 260px; display: none; z-index: 10; line-height: 1.4;
+         box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile { border-top: 1px solid var(--line); }
+                              .row2 { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="viz-root">
+
+<p class="lastrun">
+  {% if last_run %}Last agent activity <b>{{ last_run }}</b>{% else %}The agent hasn't recorded any runs yet.{% endif %}
+</p>
+
+<!-- Headline numbers (stat tiles: a single number needs no chart) -->
+<div class="tiles">
+  <div class="tile"><div class="label">Jobs found</div><div class="value">{{ found }}</div></div>
+  <div class="tile"><div class="label">Not read yet</div><div class="value">{{ waiting }}</div></div>
+  <div class="tile"><a href="/tab/approved"><div class="label">Approved →</div><div class="value">{{ approved }}</div></a></div>
+  <div class="tile"><a href="/tab/queue"><div class="label">To review →</div><div class="value">{{ queue }}</div></a></div>
+  <div class="tile hl"><a href="/tab/applied"><div class="label">Applied →</div><div class="value">{{ applied }}</div></a></div>
+</div>
+
+<!-- Funnel -->
+<div class="panel">
+  <h3>Where jobs drop off</h3>
+  <div class="sub">How many jobs make it through each step, out of everything the agent has found.</div>
+  <div class="bars">
+    {% for name, n, help in funnel %}
+      {% set pct = (100 * n / funnel_max) %}
+      <div class="name">{{ name }}</div>
+      <div class="lane" data-tip="<b>{{ name }}: {{ n }}</b><br>{{ help }}<br>{{ '%.0f' % pct }}% of jobs found">
+        <div class="fill" style="width: calc({{ pct }}% * 0.85)"></div>
+        <span class="val">{{ n }}{% if not loop.first %} <small>({{ '%.0f' % pct }}%)</small>{% endif %}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <details class="tbl"><summary>Show as table</summary>
+    <table><tr><th>Step</th><th class="num">Jobs</th><th>Meaning</th></tr>
+      {% for name, n, help in funnel %}<tr><td>{{ name }}</td><td class="num">{{ n }}</td><td class="muted">{{ help }}</td></tr>{% endfor %}
+    </table>
+  </details>
+</div>
+
+<div class="row2">
+  <!-- Skip reasons -->
+  <div class="panel">
+    <h3>Why jobs were skipped</h3>
+    <div class="sub">Top reasons across all skipped jobs.</div>
+    {% if reasons %}
+    <div class="bars">
+      {% for name, n in reasons %}
+        <div class="name">{{ name }}</div>
+        <div class="lane" data-tip="<b>{{ name }}</b><br>{{ n }} job{{ 's' if n != 1 }}">
+          <div class="fill" style="width: calc({{ 100 * n / reasons_max }}% * 0.75)"></div>
+          <span class="val">{{ n }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-sm">Nothing skipped yet.</div>{% endif %}
+  </div>
+
+  <!-- Deadlines -->
+  <div class="panel">
+    <h3>Upcoming deadlines</h3>
+    <div class="sub">Jobs in your queue or approved, soonest first.</div>
+    {% if upcoming %}
+    <table>
+      <tr><th>Job</th><th class="num">Due</th></tr>
+      {% for j in upcoming[:8] %}
+      <tr>
+        <td><a href="/tab/{{ 'queue' if j.status == 'scored' else 'approved' }}">{{ j.title }}</a><br>
+            <span class="muted">{{ j.company }} · {{ 'in queue' if j.status == 'scored' else 'approved' }}</span></td>
+        <td class="num">
+          {% if j.days is none %}<span class="muted">no date</span>
+          {% elif j.days < 0 %}<span class="st"><span class="dot" style="background:var(--critical)"></span>⚠ Past</span>
+          {% elif j.days <= 3 %}<span class="st"><span class="dot" style="background:var(--critical)"></span>⚠ {{ j.days }} day{{ 's' if j.days != 1 }}</span>
+          {% else %}{{ j.days }} days{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty-sm">No deadlines to watch yet.</div>{% endif %}
+  </div>
+</div>
+
+<!-- Search performance -->
+<div class="panel">
+  <h3>How each search is performing</h3>
+  <div class="sub">Searches with lots of "found" but few "eligible" are bringing in mostly upperclassman roles; consider replacing them.</div>
+  <table>
+    <tr><th>Search</th><th class="num">Found</th><th class="num">Read</th><th class="num">Eligible</th><th class="num">Good fit</th><th class="num">Eligible rate</th></tr>
+    {% for s in searches %}
+    <tr>
+      <td>{{ s.source }}</td><td class="num">{{ s.found }}</td><td class="num">{{ s.read or 0 }}</td>
+      <td class="num">{{ s.eligible or 0 }}</td><td class="num"><b>{{ s.good or 0 }}</b></td>
+      <td class="num">{% if s.read %}{{ '%.0f' % (100 * (s.eligible or 0) / s.read) }}%{% else %}<span class="muted">not read yet</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<!-- Activity log -->
+<div class="panel">
+  <h3>Agent activity</h3>
+  <div class="sub">Every time the agent runs, it records what it did here.</div>
+  {% if runs %}
+  <table>
+    <tr><th>When</th><th>Step</th><th>Result</th><th>What happened</th></tr>
+    {% for r in runs %}
+    <tr>
+      <td class="muted" style="white-space:nowrap">{{ r.at }}</td>
+      <td>{{ {'browse':'Find jobs','fetch':'Read jobs','score':'Check jobs','prepare':'Prepare','submit':'Apply','outreach':'Email recruiters','report':'Daily report','run':'Run'}.get(r.script, r.script) }}</td>
+      <td>{% if r.status == 'ok' %}<span class="st"><span class="dot" style="background:var(--good)"></span>✓ OK</span>
+          {% elif r.status == 'stopped' %}<span class="st"><span class="dot" style="background:var(--serious)"></span>■ Stopped</span>
+          {% else %}<span class="st"><span class="dot" style="background:var(--critical)"></span>✕ Error</span>{% endif %}</td>
+      <td>{{ r.summary }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty-sm">No runs recorded yet.</div>{% endif %}
+</div>
+
+</div>
+<div id="tip"></div>
+<script>
+  // Hover tooltip for the bar charts.
+  const tip = document.getElementById('tip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      tip.innerHTML = el.dataset.tip; tip.style.display = 'block';
+      tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+</script>
+{% endblock %}

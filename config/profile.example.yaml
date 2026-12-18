@@ -1,0 +1,162 @@
+# YOUR PROFILE. Copy this file to config/profile.yaml and fill in your own details.
+# The agent only uses facts from this file and your master resume.
+# Anything it writes about you (resume edits, emails) must trace back to here.
+
+name: "Jane Doe"
+school: "Example University"
+college: "School of Business"
+degree: "B.S. Business Administration"
+planned_major: ""         # optional, e.g. "Statistics (planned, not declared)"
+grad_year: 2030
+class_standing: "first-year"   # first-year | sophomore | junior | senior; update each fall
+gpa: "3.8"
+phone: "555-555-5555"
+linkedin: "linkedin.com/in/your-name"
+portfolio: ""
+booking_link: ""        # optional Calendly / Google booking page for intro calls
+timezone: "America/New_York"
+
+work_authorization: "US citizen"
+needs_sponsorship: false
+locations: ["Your City, ST", "New York, NY", "Remote"]
+# RULE CHECK (score.py): an in-person job must mention one of these (lowercase); remote jobs always pass.
+rule_locations: ["your city", "new york", "on campus"]
+
+# AVAILABILITY: which kinds of roles you're open to, and where each one can be.
+# The scorer checks a job's timing + location against these.
+availability:
+  summer:
+    open: true
+    locations: ["Your City, ST", "New York, NY", "Remote"]
+  during_semester:
+    open: true
+    max_hours_per_week: 15
+    locations: ["On-campus", "Your City, ST", "Remote"]
+    types: ["part-time", "on-campus job", "research assistant", "teaching/course assistant",
+            "remote part-time internship", "fall/spring internship (part-time)"]
+
+# Master resume, used for both tracks. Tailoring reorders and rewords it per job;
+# it never adds experience you don't have.
+master_resume: resumes/master_resume.pdf
+
+# ELIGIBILITY: the first check the scorer runs. Jobs that exclude your class year are skipped.
+eligibility:
+  accept_class_years: [2029, 2030]         # roles open to freshmen/sophomores
+  good_signals: ["freshman", "first-year", "all class years", "underclassmen", "research assistant",
+                 "student assistant", "startup"]
+  # ACTUAL JOBS ONLY: training programs, academies, bootcamps, courses, and recruiting events
+  # (insight/discovery days, spring weeks, info sessions) are filtered out by score.py.
+  only_actual_jobs: true
+  bad_signals: ["juniors only", "rising seniors", "class of 2027", "class of 2028",
+                "penultimate year", "MBA", "graduate students only"]
+
+# Two "tracks". Each job is assigned to one; tailoring emphasizes different parts of your resume.
+tracks:
+  finance:
+    emphasize: ["<resume entry that shows finance skills>", "<relevant coursework>"]
+    keywords: ["investment banking", "sales and trading", "asset management", "corporate finance",
+               "FP&A", "financial analyst", "private equity", "venture capital", "fintech",
+               "consulting", "business analyst"]
+  tech:
+    emphasize: ["<a project you built>", "<technical coursework>"]
+    keywords: ["software engineer", "data analyst", "data science", "quant", "machine learning",
+               "AI", "product", "full stack", "research assistant", "statistics"]
+
+# DISCOVERY: how the agent finds jobs.
+discovery:
+  email_alerts: false          # off: alerts go to your school inbox and the daily browse covers everything
+  browse_saved_searches: true  # the ONLY discovery source: open Handshake and go through the searches below
+  # SEARCHES: in Handshake, go to Jobs, type keywords and set filters, then copy the address-bar URL here.
+  # browse.py walks every page of each (page=1, 2, 3...) up to max_result_pages_per_search.
+  # (The job id in a pasted URL and the page number don't matter; browse.py removes and sets them.)
+  searches:
+    finance:            "https://app.joinhandshake.com/job-search?query=finance&per_page=25&sort=relevance"
+    investment_banking: "https://app.joinhandshake.com/job-search?query=investment+banking&per_page=25&sort=relevance"
+    data_analyst:       "https://app.joinhandshake.com/job-search?query=data+analyst&per_page=25&sort=relevance"
+    machine_learning:   "https://app.joinhandshake.com/job-search?query=machine+learning&per_page=25&sort=relevance"
+    # No keywords: Handshake's own ranking for YOUR profile ("Most relevant"). Top 10 pages = best ~250 matches.
+    recommended:        "https://app.joinhandshake.com/job-search?per_page=25&sort=relevance"
+    # First-year-friendly searches. employmentTypes=2 = Part-time, remoteWork=remote.
+    part_time_remote:   "https://app.joinhandshake.com/job-search?employmentTypes=2&remoteWork=remote&per_page=25&sort=relevance"
+    part_time_local:    "https://app.joinhandshake.com/job-search?query=your+city&employmentTypes=2&per_page=25&sort=relevance"
+    research_assistant: "https://app.joinhandshake.com/job-search?query=research+assistant&per_page=25&sort=relevance"
+    student_assistant:  "https://app.joinhandshake.com/job-search?query=student+assistant&per_page=25&sort=relevance"
+    freshman:           "https://app.joinhandshake.com/job-search?query=freshman&per_page=25&sort=relevance"
+    # Broader fields matching the resume.
+    consulting:         "https://app.joinhandshake.com/job-search?query=consulting&per_page=25&sort=relevance"
+    strategy:           "https://app.joinhandshake.com/job-search?query=strategy+intern&per_page=25&sort=relevance"
+    ai_automation:      "https://app.joinhandshake.com/job-search?query=AI+intern&per_page=25&sort=relevance"
+    business_analyst:   "https://app.joinhandshake.com/job-search?query=business+analyst&per_page=25&sort=relevance"
+    operations:         "https://app.joinhandshake.com/job-search?query=operations+intern&per_page=25&sort=relevance"
+    product:            "https://app.joinhandshake.com/job-search?query=product+intern&per_page=25&sort=relevance"
+    venture_pe:         "https://app.joinhandshake.com/job-search?query=venture+capital&per_page=25&sort=relevance"
+    private_equity:     "https://app.joinhandshake.com/job-search?query=private+equity&per_page=25&sort=relevance"
+    quant:              "https://app.joinhandshake.com/job-search?query=quantitative&per_page=25&sort=relevance"
+    summer_2027:        "https://app.joinhandshake.com/job-search?query=summer+2027+intern&per_page=25&sort=relevance"
+  browse_once_per_day_at: 14   # the full browse runs on the first run of the day (2 PM), after prepare/submit
+  max_result_pages_per_search: 40   # was 5 (searches were being cut off); browse stops early when a search runs out
+  page_delay_seconds: [4, 10]  # random pause between pages, like a person reading
+
+# SCHEDULE: Windows Task Scheduler runs the pipeline at these hours.
+# 9 AM = browse + everything; other runs = fetch details, score, submit approvals, send emails.
+schedule_hours: [14, 17, 20, 23]   # afternoon/evening, when the PC is on; emails are sent next morning by the Google script
+
+# AI BACKEND: scoring & writing run through Claude Code on your Pro subscription (no API key).
+# Uses your Pro usage limits, so score.py keeps calls small: a short custom system prompt,
+# a rule-based pre-filter, and ~10 jobs per call.
+llm:
+  max_prepare_per_run: 15     # tailored resume + letter + email per call of prepare (twice per run)
+  backend: "claude-cli"        # calls: claude -p ... --tools "" --system-prompt ... --json-schema ...
+  model: "sonnet"
+  jobs_per_call: 10
+  max_calls_per_run: 20
+
+# APPROVAL
+# PHASE 1 (now): you approve EVERY application. Auto-apply is OFF.
+# PHASE 2 (later): once the dashboard shows you approve ~95% of jobs scoring 80+,
+#                  set auto_approve to true and the agent applies to those on its own.
+approval:
+  auto_approve: false          # start OFF; turn on once you trust the scores
+  use_ai_scoring: true         # false = no fit scores: every job that passes the rules (real job type,
+                               # Handshake-only, your class year, your cities) is approved straight away.
+  auto_approve_min_score: 80   # only used once auto_approve is true
+  queue_min_score: 60          # 60+ (and eligible) → appears in your dashboard, best fits first
+                               # < 60  → skipped (still viewable in a "skipped" tab)
+  track_decisions: true        # record your approve/skip next to each score, to measure readiness for Phase 2
+  auto_approve_external: false # external apps (Workday etc.) can't be automated; always queued for you
+  manual_picks_never_skipped: true   # jobs you add (agent.add) go to the queue even if they score < 60
+  recruiter_emails_need_approval: true   # emails in your name ALWAYS wait for your OK, even on auto-approved jobs
+
+# SUBMIT (agent/submit.py, runs after prepare)
+#   rehearse: opens Apply, uploads your PDFs, screenshots the form to materials/<id>/apply_form.png,
+#             then closes it WITHOUT submitting. Use until a few rehearsals look right.
+#   live:     really submits (still only jobs YOU approved, max_submissions_per_day).
+submit:
+  mode: rehearse             # switch to live only after a few rehearsals look right
+
+# SAFETY LIMITS. Every script checks these before acting.
+limits:
+  min_score: 60              # jobs scoring below this are auto-skipped (still visible in dashboard)
+  max_page_views_per_run: 200
+  max_submissions_per_day: 5
+  active_hours: [7, 24]      # only act between 7 AM and midnight (task wakes the PC from sleep at 7:00 and 14:00)
+
+# ACCOUNTS
+#   Handshake: your school account (logged in once, by you, in the agent's browser).
+#   Google: your PERSONAL account only. It sends recruiter emails, tracks replies, and reads calendars.
+#   The agent never accesses your school email.
+google_account: "personal"
+
+calendar:
+  # Your school calendar is joined into your personal one, so the agent checks every calendar
+  # your personal account can see and only proposes times that are free on ALL of them.
+  check_all_visible_calendars: true
+  call_window_hours: [9, 17]   # propose calls between 9 AM and 5 PM (recruiter-friendly)
+  call_length_minutes: 20
+
+outreach:
+  enabled: true
+  send_from: "personal Gmail"  # the account you sign into during Google setup
+  followup_enabled: false    # one follow-up after 7 business days (off by default)
+  per_company_cooldown_days: 14
+  test_recipient: ""         # while testing, set this to YOUR email: every outreach email goes here instead

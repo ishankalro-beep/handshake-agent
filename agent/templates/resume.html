@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: Letter; margin: 0.45in 0.55in; }
+  body { font-family: "Times New Roman", "Latin Modern Roman", Georgia, serif; font-size: 10.4pt; color: #000; margin: 0; line-height: 1.22; }
+  h1 { text-align: center; font-size: 25pt; margin: 0; font-weight: bold; }
+  .contact { text-align: center; font-size: 9.6pt; margin: 2px 0 6px; }
+  h2 { font-variant: small-caps; font-size: 12pt; font-weight: bold; border-bottom: 0.8px solid #000;
+       margin: 9px 0 4px; padding-bottom: 1px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .org { font-weight: bold; }
+  .sub { font-style: italic; }
+  .entry { margin: 0 0 4px 12px; }
+  ul { margin: 1px 0 3px 0; padding-left: 26px; }
+  li { margin: 0 0 1px; }
+  .plain { margin-left: 12px; }
+</style></head>
+<body>
+<h1>{{ r.header.name }}</h1>
+<div class="contact">{{ r.header.contact | join(" | ") }}</div>
+
+<h2>Education</h2>
+<div class="entry">
+  <div class="row"><span class="org">{{ r.education.school }}</span><span>{{ r.education.location }}</span></div>
+  <div class="row"><span class="sub">{{ r.education.degree }}</span><span class="sub">{{ r.education.date }}</span></div>
+  <ul>{% for l in r.education.lines %}<li><b>{{ l.label }}:</b> {{ l.text }}</li>{% endfor %}</ul>
+</div>
+
+<h2>Honors &amp; Awards</h2>
+<div class="plain">{{ r.honors }}</div>
+
+{% for section in order %}
+  {% if section == 'experience' %}<h2>Experience</h2>
+    {% for e in entries.experience %}
+    <div class="entry">
+      <div class="row"><span class="org">{{ e.org }}</span><span>{{ e.location }}</span></div>
+      <div class="row"><span class="sub">{{ e.role }}</span><span class="sub">{{ e.date }}</span></div>
+      <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  {% elif section == 'projects' %}<h2>Projects</h2>
+    {% for e in entries.projects %}
+    <div class="entry">
+      <div class="row"><span><span class="org">{{ e.org }}</span> | <span class="sub">{{ e.tech }}</span></span><span>{{ e.date }}</span></div>
+      <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  {% elif section == 'leadership' %}<h2>Leadership &amp; Activities</h2>
+    {% for e in entries.leadership %}
+    <div class="entry">
+      <div class="row"><span><span class="org">{{ e.org }}</span> | <span class="sub">{{ e.role }}</span></span><span>{{ e.date }}</span></div>
+      <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+
+<h2>Skills &amp; Interests</h2>
+<div class="plain"><b>Skills:</b> {{ r.skills }}<br><b>Interests:</b> {{ r.interests }}</div>
+</body></html>

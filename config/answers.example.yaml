@@ -1,0 +1,21 @@
+# SAVED ANSWERS to common application questions. Copy this file to config/answers.yaml
+# and fill in your own answers.
+# How matching works: if a question's text contains one of these phrases (case-insensitive),
+# the agent uses that answer. If NO phrase matches, the agent stops and flags the job for
+# you. It never guesses.
+
+"authorized to work": "Yes"
+"require sponsorship": "No"
+"earliest start date": "May 2027"
+"expected graduation": "May 2030"
+"gpa": "3.8"
+"hours per week": "Up to 15 hours per week during the semester; full-time in summer"
+"willing to relocate": "Yes"
+"how did you hear": "Handshake"
+
+# Voluntary EEO / demographic questions. Answer only what you're comfortable sharing.
+"gender": "Prefer not to say"
+"race": "Prefer not to say"
+"ethnicity": "Prefer not to say"
+"veteran": "Prefer not to say"
+"disability": "Prefer not to say"
